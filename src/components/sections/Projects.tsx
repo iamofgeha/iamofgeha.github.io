@@ -18,9 +18,14 @@ function Block({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-const dotGrid = {
-  backgroundImage: 'radial-gradient(rgb(var(--line) / calc(var(--line-alpha) * 1.3)) 1px, transparent 1px)',
-  backgroundSize: '16px 16px',
+// Accent glow over a dot grid, so schematic covers have the same depth as image covers.
+const diagramBg = {
+  backgroundImage: [
+    'radial-gradient(ellipse 75% 70% at 70% 15%, rgb(var(--accent) / 0.16), transparent 70%)',
+    'radial-gradient(ellipse 60% 60% at 10% 100%, rgb(var(--accent) / 0.07), transparent 70%)',
+    'radial-gradient(rgb(var(--line) / calc(var(--line-alpha) * 1.3)) 1px, transparent 1px)',
+  ].join(', '),
+  backgroundSize: '100% 100%, 100% 100%, 16px 16px',
 };
 
 function CoverArt({ cover, decorative = false }: { cover: Cover; decorative?: boolean }) {
@@ -36,8 +41,8 @@ function CoverArt({ cover, decorative = false }: { cover: Cover; decorative?: bo
     );
   }
   return (
-    <div className="grid h-full w-full place-items-center bg-bg/50 px-6 py-4" style={dotGrid} aria-hidden={decorative || undefined}>
-      <div className="w-full max-w-[520px]">
+    <div className="grid h-full w-full place-items-center bg-bg/50 px-6 py-4" style={diagramBg} aria-hidden={decorative || undefined}>
+      <div className="w-full max-w-[520px] transition-transform duration-500 ease-out group-hover:scale-[1.03]">
         <ProjectFigure kind={cover.figure} />
       </div>
     </div>
