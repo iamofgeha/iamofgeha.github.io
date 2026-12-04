@@ -45,14 +45,14 @@ function CoverArt({ cover, decorative = false }: { cover: Cover; decorative?: bo
 }
 
 /** Cover card. The whole card opens the full case study. */
-function ProjectCard({ p, onOpen, wide = false }: { p: FeaturedProject; onOpen: () => void; wide?: boolean }) {
+function ProjectCard({ p, onOpen }: { p: FeaturedProject; onOpen: () => void }) {
   return (
     <article
       id={p.id}
       aria-labelledby={`${p.id}-title`}
       className="card card-interactive group relative flex h-full flex-col overflow-hidden"
     >
-      <div className={`aspect-[16/10] overflow-hidden border-b hairline ${wide ? 'sm:aspect-[5/2]' : ''}`}>
+      <div className="aspect-[16/10] overflow-hidden border-b hairline">
         <CoverArt cover={p.cover} decorative />
       </div>
       <div className="flex flex-1 flex-col p-5">
@@ -342,15 +342,11 @@ export function Projects() {
   return (
     <Section id="work" label="Projects" intro="Five case studies, then smaller builds. Open a card for the full story.">
       <ul className="grid gap-4 sm:grid-cols-2">
-        {featured.map((p, i) => {
-          // With an odd count, the first card spans the full row so the grid stays even.
-          const wide = i === 0 && featured.length % 2 === 1;
-          return (
-            <Reveal as="li" key={p.id} className={wide ? 'sm:col-span-2' : ''}>
-              <ProjectCard p={p} wide={wide} onOpen={() => setOpenId(p.id)} />
-            </Reveal>
-          );
-        })}
+        {featured.map((p) => (
+          <Reveal as="li" key={p.id}>
+            <ProjectCard p={p} onOpen={() => setOpenId(p.id)} />
+          </Reveal>
+        ))}
       </ul>
       <ProjectDialog p={open} onClose={close} />
 
