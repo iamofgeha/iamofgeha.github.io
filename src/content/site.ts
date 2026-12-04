@@ -384,7 +384,10 @@ export const featured: FeaturedProject[] = [
     ],
     stack: ['Python', 'Gemini TTS', 'FLUX.2', 'Wan 2.2', 'ACE-Step', 'FFmpeg', 'Kaggle', 'JSON Schema'],
     links: [],
-    cover: { image: tizitaCover, alt: 'Generated keyframe: an elderly woman’s hands roasting coffee beans in a pan over a clay stove.' },
+    cover: {
+      image: tizitaCover,
+      alt: 'Film strip of six generated keyframes from Tizita, from a hillside village to a grandmother roasting and pouring coffee, above a narration waveform.',
+    },
   },
   {
     id: 'llm-memory',
