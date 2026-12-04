@@ -19,8 +19,8 @@ npm run lint
 All copy, links, projects, experience and writing live in **`src/content/site.ts`**. Components only render that data.
 
 - **New article or LinkedIn post:** add an entry to the top of `writing`.
-- **New project:** add it to `builds`, or to `featured` if it needs a schematic figure (see `src/components/figures/ProjectFigure.tsx`).
-- **Featured projects** are case studies: `summary`, `role`, `problem`, `contributions` (approach) and `results`.
+- **New project:** add it to `builds`, or to `featured` for a full case study.
+- **Featured projects** show as cover cards; clicking one opens the case study in a dialog (`summary`, `role`, `problem`, `contributions`, `results`). Each needs a `cover`: either a real image from the project (`src/assets/images/projects/`, 16:10, WebP) or a schematic figure (`src/components/figures/ProjectFigure.tsx`). A link to `/#<id>` opens that case study directly.
 - **Placeholders:** any value starting with `[ADD` renders as a dashed amber marker on the page. Search for `[ADD` and replace each with a real value, or delete the line. Never estimate a metric.
 - Fields marked `review:` need confirmation before they are treated as final. Search for `review:` to find them.
 
