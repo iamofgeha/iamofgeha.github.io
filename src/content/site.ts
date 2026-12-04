@@ -19,6 +19,7 @@ import ethioTelecomLogo from '../assets/logos/ethio-telecom.webp';
 import insaLogo from '../assets/logos/insa.webp';
 import rejuveLogo from '../assets/logos/rejuve-bio.webp';
 import singularityLogo from '../assets/logos/singularitynet.webp';
+import tizitaCover from '../assets/images/projects/tizita.webp';
 
 export type Link = { label: string; href: string };
 
@@ -292,8 +293,35 @@ const pr = (repo: string, n: number): Link => ({
 
 export const featured: FeaturedProject[] = [
   {
-    id: 'research-infra',
+    id: 'tizita',
     index: '01',
+    context: 'Independent project · Generative media pipeline',
+    title: 'Tizita: a short film made by a pipeline',
+    summary:
+      'A 74-second film about a grandmother’s coffee ceremony, narrated in Amharic with English subtitles and an original score. Nothing is edited by hand: one storyboard file drives speech, image, video and music models end to end.',
+    role: 'Solo project: pipeline design, every model stage, assembly, audience tests and documentation.',
+    problem:
+      'Voice, image, video and music models are slow, non-deterministic and rate-limited, and each runs somewhere different. A film needs them to follow one script, keep a character consistent across shots, and let one shot change without regenerating the rest.',
+    contributions: [
+      { text: 'A single storyboard.json contract, validated against a JSON Schema and semantic checks before every stage.' },
+      { text: 'Four model stages on free tiers: Gemini TTS narration, FLUX.2 keyframes on Cloudflare, Wan 2.2 image-to-video and ACE-Step music on Kaggle T4 GPUs.' },
+      { text: 'A per-shot content cache with retries, and every model call logged to runs.jsonl for cost and latency reports.' },
+      { text: 'FFmpeg assembly: crossfades, voice ducking, loudness normalisation, burned-in subtitles, an AI-disclosure end card, 9:16 and 16:9 exports.' },
+      { text: 'Two audience tests, 18 logged experiments and 10 written-up failures that shaped the final cut.' },
+    ],
+    results: [
+      'Shipped in vertical and horizontal formats at −14.2 LUFS, revised after two audience tests.',
+      '$0 spent on free tiers; about $0.83 per film at list price, computed from the run log.',
+      'A re-run with no storyboard change makes zero model calls; changing one shot regenerates only that shot.',
+      'The Afaan Oromo version is held back until a native speaker corrects the machine translation.',
+    ],
+    stack: ['Python', 'Gemini TTS', 'FLUX.2', 'Wan 2.2', 'ACE-Step', 'FFmpeg', 'Kaggle', 'JSON Schema'],
+    links: [],
+    cover: { image: tizitaCover, alt: 'Generated keyframe: an elderly woman’s hands roasting coffee beans in a pan over a clay stove.' },
+  },
+  {
+    id: 'research-infra',
+    index: '02',
     context: 'Rejuve Bio · ML infrastructure',
     title: 'Data infrastructure for an AI hypothesis-generation system',
     summary:
@@ -333,7 +361,7 @@ export const featured: FeaturedProject[] = [
   },
   {
     id: 'llm-memory',
-    index: '02',
+    index: '03',
     context: 'Independent project · Generative AI',
     title: 'Context-memory LLM assistant',
     summary:
@@ -357,7 +385,7 @@ export const featured: FeaturedProject[] = [
   },
   {
     id: 'fraud-detection',
-    index: '03',
+    index: '04',
     context: 'Independent project · Applied ML & MLOps',
     title: 'Explainable fraud detection service',
     summary:
