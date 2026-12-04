@@ -167,7 +167,41 @@ function Memory() {
   );
 }
 
+function Agents() {
+  const checks = ['invoice integrity', 'supplier', 'payment · fx', 'hs code · price', 'logistics', 'purpose'];
+  const y = (i: number) => 22 + i * 36;
+  return (
+    <>
+      <Box x={20} y={60} w={115} label="proforma pdf" />
+      <Arrow d="M77 90V128" />
+      <Box x={20} y={130} w={115} label="vision extract" />
+      <Label x={77} y={178} anchor="middle">agents 1–3</Label>
+
+      {checks.map((c, i) => (
+        <g key={c}>
+          <path d={`M135 145 C 155 145, 150 ${y(i) + 15}, 168 ${y(i) + 15}`} fill="none" markerEnd="url(#agents-arrow)" className="stroke-fg/25" />
+          <Box x={170} y={y(i)} w={130} label={c} />
+          <path d={`M300 ${y(i) + 15} C 320 ${y(i) + 15}, 318 105, 336 105`} fill="none" markerEnd="url(#agents-arrow-accent)" className="stroke-accent/50" />
+        </g>
+      ))}
+      <Label x={235} y={262} anchor="middle">agents 4–9 · python, no llm</Label>
+
+      <Box x={340} y={90} w={140} label="aggregate · llm" accent />
+      <Arrow d="M410 120V148" accent />
+      <Box x={340} y={150} w={140} label="exec summary · llm" accent />
+      <Arrow d="M410 180V208" />
+      <rect x={340} y={210} width={140} height={34} rx={17} className="fill-fg" />
+      <text x={410} y={231} textAnchor="middle" className="fill-bg font-mono text-[10.5px] font-medium">
+        score · decision
+      </text>
+      <Label x={410} y={78} anchor="middle">agents 10–11 · crewai</Label>
+    </>
+  );
+}
+
 const titles: Record<FigureKind, string> = {
+  agents:
+    'Invoice risk pipeline: a vision model extracts the proforma invoice, six deterministic Python checks score each risk dimension, and only two CrewAI agents call an LLM, to aggregate the scores and write the summary.',
   opentargets: 'Decision flow: if a study is in Open Targets its credible set is reused, otherwise it is harmonised and fine-mapped with SuSiE.',
   fraud: 'Fraud detection pipeline: engineered transaction features feed a classifier; SHAP and LIME explain each prediction, served by a Dockerised Flask API and a Dash dashboard.',
   memory: 'LLM memory flow: if a similar question was answered before, reuse it without a model call; otherwise build context from Redis session history and Chroma vector search, then call Gemini.',
@@ -181,6 +215,7 @@ export function ProjectFigure({ kind }: { kind: FigureKind }) {
         {kind === 'opentargets' && <OpenTargets />}
         {kind === 'fraud' && <Fraud />}
         {kind === 'memory' && <Memory />}
+        {kind === 'agents' && <Agents />}
       </svg>
     </Ns.Provider>
   );

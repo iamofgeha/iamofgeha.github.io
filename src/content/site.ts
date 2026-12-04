@@ -257,7 +257,7 @@ export const certifications: Certification[] = [
 /* Projects                                                            */
 /* ------------------------------------------------------------------ */
 
-export type FigureKind = 'fraud' | 'memory' | 'opentargets';
+export type FigureKind = 'fraud' | 'memory' | 'opentargets' | 'agents';
 
 export type Contribution = { text: string; ref?: Link };
 
