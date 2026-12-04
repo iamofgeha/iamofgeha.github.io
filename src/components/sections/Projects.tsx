@@ -34,7 +34,8 @@ function CoverArt({ cover, decorative = false }: { cover: Cover; decorative?: bo
       <img
         src={cover.image}
         alt={decorative ? '' : cover.alt}
-        loading="lazy"
+        // Cards lazy-load; the dialog only mounts when opened, so its copy loads at once.
+        loading={decorative ? 'lazy' : 'eager'}
         decoding="async"
         className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
       />
@@ -126,7 +127,11 @@ function ProjectDialog({ p, onClose }: { p: FeaturedProject | null; onClose: () 
     >
       {p ? (
         <article>
-          <div className="relative aspect-[16/9] overflow-hidden border-b hairline sm:aspect-[2/1]">
+          <div
+            className={`relative overflow-hidden border-b hairline ${
+              'image' in p.cover ? 'aspect-[16/10]' : 'aspect-[16/9] sm:aspect-[2/1]'
+            }`}
+          >
             <CoverArt cover={p.cover} />
           </div>
           <button
