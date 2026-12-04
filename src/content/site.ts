@@ -260,6 +260,9 @@ export type FigureKind = 'fraud' | 'memory' | 'opentargets';
 
 export type Contribution = { text: string; ref?: Link };
 
+/** Card cover: a real image from the project, or an architecture schematic. */
+export type Cover = { image: string; alt: string } | { figure: FigureKind };
+
 export type FeaturedProject = {
   id: string;
   index: string;
@@ -278,7 +281,7 @@ export type FeaturedProject = {
   results: string[];
   stack: string[];
   links: Link[];
-  figure: FigureKind;
+  cover: Cover;
   review?: string;
 };
 
@@ -326,7 +329,7 @@ export const featured: FeaturedProject[] = [
       { label: 'Repository', href: 'https://github.com/rejuve-bio/hypothesis-generation-demo' },
       { label: 'Harmoniser', href: 'https://github.com/rejuve-bio/gwas-sumstats-harmoniser' },
     ],
-    figure: 'opentargets',
+    cover: { figure: 'opentargets' },
   },
   {
     id: 'llm-memory',
@@ -350,7 +353,7 @@ export const featured: FeaturedProject[] = [
     ],
     stack: ['Python', 'Gemini', 'Redis', 'ChromaDB', 'SentenceTransformers', 'Streamlit'],
     links: [{ label: 'Repository', href: 'https://github.com/Ofgeha-Gelana/Ai-chatbot-context' }],
-    figure: 'memory',
+    cover: { figure: 'memory' },
   },
   {
     id: 'fraud-detection',
@@ -380,7 +383,7 @@ export const featured: FeaturedProject[] = [
         href: 'https://medium.com/@ofgehagelana2019/fraud-detection-system-for-e-commerce-and-banking-transactions-2d37cf020d51',
       },
     ],
-    figure: 'fraud',
+    cover: { figure: 'fraud' },
   },
 ];
 

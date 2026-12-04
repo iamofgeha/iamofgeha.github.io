@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { Brain, Database, MessagesSquare, Network } from 'lucide-react';
-import { archive, builds, featured, profile, type Build, type FeaturedProject, type Link } from '../../content/site';
+import { ArrowRight, Brain, Database, MessagesSquare, Network, X } from 'lucide-react';
+import { archive, builds, featured, profile, type Build, type Cover, type FeaturedProject, type Link } from '../../content/site';
 import { ProjectFigure } from '../figures/ProjectFigure';
 import { DashList } from '../ui/DashList';
 import { Details } from '../ui/Details';
@@ -18,92 +18,195 @@ function Block({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-/** Case study: context → problem → approach → result, all visible without a click. */
-function FeaturedCard({ p }: { p: FeaturedProject }) {
-  return (
-    <article id={p.id} aria-labelledby={`${p.id}-title`} className="card card-interactive overflow-hidden">
-      <figure
-        className="border-b hairline bg-bg/50 px-5 py-6 sm:px-8"
-        style={{
-          backgroundImage: 'radial-gradient(rgb(var(--line) / calc(var(--line-alpha) * 1.3)) 1px, transparent 1px)',
-          backgroundSize: '16px 16px',
-        }}
-      >
-        <div className="mx-auto max-w-[560px]">
-          <ProjectFigure kind={p.figure} />
-        </div>
-      </figure>
+const dotGrid = {
+  backgroundImage: 'radial-gradient(rgb(var(--line) / calc(var(--line-alpha) * 1.3)) 1px, transparent 1px)',
+  backgroundSize: '16px 16px',
+};
 
-      <div className="p-6 sm:p-8">
+function CoverArt({ cover, decorative = false }: { cover: Cover; decorative?: boolean }) {
+  if ('image' in cover) {
+    return (
+      <img
+        src={cover.image}
+        alt={decorative ? '' : cover.alt}
+        loading="lazy"
+        decoding="async"
+        className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+      />
+    );
+  }
+  return (
+    <div className="grid h-full w-full place-items-center bg-bg/50 px-6 py-4" style={dotGrid} aria-hidden={decorative || undefined}>
+      <div className="w-full max-w-[560px]">
+        <ProjectFigure kind={cover.figure} />
+      </div>
+    </div>
+  );
+}
+
+/** Cover card. The whole card opens the full case study. */
+function ProjectCard({ p, onOpen }: { p: FeaturedProject; onOpen: () => void }) {
+  return (
+    <article
+      id={p.id}
+      aria-labelledby={`${p.id}-title`}
+      className="card card-interactive group relative flex h-full flex-col overflow-hidden"
+    >
+      <div className="aspect-[16/10] overflow-hidden border-b hairline">
+        <CoverArt cover={p.cover} decorative />
+      </div>
+      <div className="flex flex-1 flex-col p-5">
         <p className="flex items-center gap-2 text-xs text-subtle">
           <span className="font-mono">{p.index}</span>
           <span aria-hidden>·</span>
           {p.context}
         </p>
         <h3 id={`${p.id}-title`} className="mt-2 text-heading font-semibold">
-          {p.title}
+          <button
+            type="button"
+            onClick={onOpen}
+            aria-haspopup="dialog"
+            className="text-left after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-accent"
+          >
+            {p.title}
+          </button>
         </h3>
-        <p className="mt-2 max-w-2xl text-pretty text-sm leading-relaxed text-muted">{p.summary}</p>
-        <p className="mt-3 text-sm">
-          <span className="text-subtle">Role: </span>
-          {p.role}
-        </p>
-
-        <div className="mt-6 grid gap-6 border-t hairline pt-6 md:grid-cols-2 md:gap-8">
-          <div className="space-y-6">
-            <Block label="Problem">
-              <p className="text-pretty text-sm leading-relaxed text-muted">{p.problem}</p>
-            </Block>
-            <Block label="Result">
-              <DashList items={p.results.map((r) => ({ key: r, content: <MaybePlaceholder text={r} /> }))} />
-            </Block>
-          </div>
-          <Block label="What I did">
-            <DashList
-              items={p.contributions.map((c) => ({
-                key: c.text,
-                content: (
-                  <>
-                    {c.text}
-                    {c.ref ? (
-                      <>
-                        {' '}
-                        <a
-                          href={c.ref.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={`Pull request ${c.ref.label}`}
-                          className="whitespace-nowrap text-xs text-fg/70 underline decoration-fg/20 underline-offset-4 hover:text-fg"
-                        >
-                          PR {c.ref.label}
-                        </a>
-                      </>
-                    ) : null}
-                  </>
-                ),
-              }))}
-            />
-          </Block>
-        </div>
-
-        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 border-t hairline pt-5">
+        <p className="mt-2 line-clamp-3 text-pretty text-sm leading-relaxed text-muted">{p.summary}</p>
+        <div className="mt-auto flex items-end justify-between gap-3 pt-5">
           <div className="flex flex-wrap gap-1.5">
-            {p.stack.map((s) => (
+            {p.stack.slice(0, 3).map((s) => (
               <span key={s} className="chip">
                 {s}
               </span>
             ))}
+            {p.stack.length > 3 ? <span className="chip">+{p.stack.length - 3}</span> : null}
           </div>
-          <div className="flex flex-wrap gap-x-4 gap-y-1 sm:ml-auto">
-            {p.links.map((l) => (
-              <TextLink key={l.href} href={l.href}>
-                {l.label}
-              </TextLink>
-            ))}
-          </div>
+          <span aria-hidden className="inline-flex shrink-0 items-center gap-1 text-xs text-muted transition-colors group-hover:text-fg">
+            Case study <ArrowRight size={14} className="transition-transform duration-200 group-hover:translate-x-0.5" />
+          </span>
         </div>
       </div>
     </article>
+  );
+}
+
+/** Full case study in a native modal dialog: context → problem → approach → result. */
+function ProjectDialog({ p, onClose }: { p: FeaturedProject | null; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (p && !el.open) {
+      el.showModal();
+      el.scrollTop = 0;
+      document.documentElement.style.overflow = 'hidden';
+    } else if (!p && el.open) {
+      el.close();
+    }
+  }, [p]);
+
+  return (
+    <dialog
+      ref={ref}
+      aria-labelledby={p ? `${p.id}-dialog-title` : undefined}
+      onClose={() => {
+        document.documentElement.style.overflow = '';
+        onClose();
+      }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) ref.current?.close();
+      }}
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-3xl overflow-y-auto overscroll-contain rounded-2xl border bg-surface p-0 text-fg shadow-2xl hairline backdrop:bg-black/60 backdrop:backdrop-blur-sm open:animate-fade-up"
+    >
+      {p ? (
+        <article>
+          <div className="relative aspect-[16/9] overflow-hidden border-b hairline sm:aspect-[2/1]">
+            <CoverArt cover={p.cover} />
+          </div>
+          <button
+            type="button"
+            onClick={() => ref.current?.close()}
+            aria-label="Close case study"
+            className="icon-btn absolute right-3 top-3 bg-surface/80 backdrop-blur"
+          >
+            <X size={18} />
+          </button>
+
+          <div className="p-6 sm:p-8">
+            <p className="flex items-center gap-2 text-xs text-subtle">
+              <span className="font-mono">{p.index}</span>
+              <span aria-hidden>·</span>
+              {p.context}
+            </p>
+            <h3 id={`${p.id}-dialog-title`} className="mt-2 text-title font-semibold">
+              {p.title}
+            </h3>
+            <p className="mt-3 text-pretty text-sm leading-relaxed text-muted">{p.summary}</p>
+            <p className="mt-3 text-sm">
+              <span className="text-subtle">Role: </span>
+              {p.role}
+            </p>
+
+            <div className="mt-6 grid gap-6 border-t hairline pt-6 md:grid-cols-2 md:gap-8">
+              <div className="space-y-6">
+                <Block label="Problem">
+                  <p className="text-pretty text-sm leading-relaxed text-muted">{p.problem}</p>
+                </Block>
+                <Block label="Result">
+                  <DashList items={p.results.map((r) => ({ key: r, content: <MaybePlaceholder text={r} /> }))} />
+                </Block>
+              </div>
+              <Block label="What I did">
+                <DashList
+                  items={p.contributions.map((c) => ({
+                    key: c.text,
+                    content: (
+                      <>
+                        {c.text}
+                        {c.ref ? (
+                          <>
+                            {' '}
+                            <a
+                              href={c.ref.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`Pull request ${c.ref.label}`}
+                              className="whitespace-nowrap text-xs text-fg/70 underline decoration-fg/20 underline-offset-4 hover:text-fg"
+                            >
+                              PR {c.ref.label}
+                            </a>
+                          </>
+                        ) : null}
+                      </>
+                    ),
+                  }))}
+                />
+              </Block>
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 border-t hairline pt-5">
+              <div className="flex flex-wrap gap-1.5">
+                {p.stack.map((s) => (
+                  <span key={s} className="chip">
+                    {s}
+                  </span>
+                ))}
+              </div>
+              {p.links.length ? (
+                <div className="flex flex-wrap gap-x-4 gap-y-1 sm:ml-auto">
+                  {p.links.map((l) => (
+                    <TextLink key={l.href} href={l.href}>
+                      {l.label}
+                    </TextLink>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          </div>
+        </article>
+      ) : null}
+    </dialog>
   );
 }
 
@@ -214,16 +317,38 @@ const categories = [ALL, ...new Set(builds.map((b) => b.category))];
 export function Projects() {
   const [filter, setFilter] = useState<string>(ALL);
   const visible = filter === ALL ? builds : builds.filter((b) => b.category === filter);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const open = featured.find((p) => p.id === openId) ?? null;
+
+  // Links like /#tizita (shared, or from the research interests) open that case study.
+  useEffect(() => {
+    const fromHash = () => {
+      const id = decodeURIComponent(window.location.hash.slice(1));
+      if (featured.some((p) => p.id === id)) setOpenId(id);
+    };
+    fromHash();
+    window.addEventListener('hashchange', fromHash);
+    return () => window.removeEventListener('hashchange', fromHash);
+  }, []);
+
+  const close = () => {
+    const id = openId;
+    setOpenId(null);
+    // Drop the hash so the same link can open the dialog again, and return focus to the card.
+    if (id && window.location.hash === `#${id}`) history.replaceState(null, '', window.location.pathname + window.location.search);
+    if (id) document.querySelector<HTMLButtonElement>(`#${id} h3 button`)?.focus({ preventScroll: true });
+  };
 
   return (
-    <Section id="work" label="Projects" intro="Three case studies, then smaller builds.">
-      <div className="space-y-6">
+    <Section id="work" label="Projects" intro="Four case studies, then smaller builds. Open a card for the full story.">
+      <ul className="grid gap-4 sm:grid-cols-2">
         {featured.map((p) => (
-          <Reveal key={p.id}>
-            <FeaturedCard p={p} />
+          <Reveal as="li" key={p.id}>
+            <ProjectCard p={p} onOpen={() => setOpenId(p.id)} />
           </Reveal>
         ))}
-      </div>
+      </ul>
+      <ProjectDialog p={open} onClose={close} />
 
       <Reveal className="mt-14">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
