@@ -293,35 +293,8 @@ const pr = (repo: string, n: number): Link => ({
 
 export const featured: FeaturedProject[] = [
   {
-    id: 'tizita',
-    index: '01',
-    context: 'Independent project · Generative media pipeline',
-    title: 'Tizita: a short film made by a pipeline',
-    summary:
-      'A 74-second film about a grandmother’s coffee ceremony, narrated in Amharic with English subtitles and an original score. Nothing is edited by hand: one storyboard file drives speech, image, video and music models end to end.',
-    role: 'Solo project: pipeline design, every model stage, assembly, audience tests and documentation.',
-    problem:
-      'Voice, image, video and music models are slow, non-deterministic and rate-limited, and each runs somewhere different. A film needs them to follow one script, keep a character consistent across shots, and let one shot change without regenerating the rest.',
-    contributions: [
-      { text: 'A single storyboard.json contract, validated against a JSON Schema and semantic checks before every stage.' },
-      { text: 'Four model stages on free tiers: Gemini TTS narration, FLUX.2 keyframes on Cloudflare, Wan 2.2 image-to-video and ACE-Step music on Kaggle T4 GPUs.' },
-      { text: 'A per-shot content cache with retries, and every model call logged to runs.jsonl for cost and latency reports.' },
-      { text: 'FFmpeg assembly: crossfades, voice ducking, loudness normalisation, burned-in subtitles, an AI-disclosure end card, 9:16 and 16:9 exports.' },
-      { text: 'Two audience tests, 18 logged experiments and 10 written-up failures that shaped the final cut.' },
-    ],
-    results: [
-      'Shipped in vertical and horizontal formats at −14.2 LUFS, revised after two audience tests.',
-      '$0 spent on free tiers; about $0.83 per film at list price, computed from the run log.',
-      'A re-run with no storyboard change makes zero model calls; changing one shot regenerates only that shot.',
-      'The Afaan Oromo version is held back until a native speaker corrects the machine translation.',
-    ],
-    stack: ['Python', 'Gemini TTS', 'FLUX.2', 'Wan 2.2', 'ACE-Step', 'FFmpeg', 'Kaggle', 'JSON Schema'],
-    links: [],
-    cover: { image: tizitaCover, alt: 'Generated keyframe: an elderly woman’s hands roasting coffee beans in a pan over a clay stove.' },
-  },
-  {
     id: 'research-infra',
-    index: '02',
+    index: '01',
     context: 'Rejuve Bio · ML infrastructure',
     title: 'Data infrastructure for an AI hypothesis-generation system',
     summary:
@@ -360,8 +333,62 @@ export const featured: FeaturedProject[] = [
     cover: { figure: 'opentargets' },
   },
   {
-    id: 'llm-memory',
+    id: 'trade-agents',
+    index: '02',
+    context: 'Trade finance · Multi-agent AI',
+    title: 'Multi-agent risk review for proforma invoices',
+    summary:
+      'A FastAPI service that reads a proforma invoice from a PDF or photo and returns a risk score, a decision and an executive summary for foreign-exchange and trade-finance reviewers. Eleven agents, but only two of them call a language model.',
+    role: 'Sole engineer: architecture, extraction, scoring engine, CrewAI crew, API, tests and Docker deployment.',
+    problem:
+      'Manual invoice review is slow and depends on who does it. A naive one-LLM-agent-per-check design is expensive, hits rate limits and can invent its own scoring maths, which a bank cannot audit.',
+    contributions: [
+      { text: 'Multimodal extraction with Gemini vision turns PDF or image invoices into a validated Pydantic schema.' },
+      { text: 'Six risk dimensions (invoice integrity, supplier, payment and currency, HS code, logistics and incoterms, purpose) scored by pure Python functions.' },
+      { text: 'Under- and over-invoicing detection against a customs indicative-price table, matched by HS code and description similarity.' },
+      { text: 'A CrewAI crew of two LLM agents, guarded so aggregation must call the deterministic scoring tool before it writes a decision.' },
+      { text: 'FastAPI endpoints, tests with the LLM mocked, ruff, and a one-command Docker Compose deployment.' },
+    ],
+    results: [
+      'A full analysis takes about 3 model calls instead of the 15–17 a one-agent-per-task design would need.',
+      'Every risk number comes from a deterministic function, so each decision can be traced and audited.',
+      'Flags pricing patterns linked to duty evasion and trade-based money laundering.',
+    ],
+    stack: ['Python', 'CrewAI', 'Gemini', 'FastAPI', 'Pydantic', 'Docker', 'pytest'],
+    links: [],
+    cover: { figure: 'agents' },
+    review: 'Confirm who this was built for (employer, client or independent) so the context line can name it.',
+  },
+  {
+    id: 'tizita',
     index: '03',
+    context: 'Independent project · Generative media pipeline',
+    title: 'Tizita: a short film made by a pipeline',
+    summary:
+      'A 74-second film about a grandmother’s coffee ceremony, narrated in Amharic with English subtitles and an original score. Nothing is edited by hand: one storyboard file drives speech, image, video and music models end to end.',
+    role: 'Solo project: pipeline design, every model stage, assembly, audience tests and documentation.',
+    problem:
+      'Voice, image, video and music models are slow, non-deterministic and rate-limited, and each runs somewhere different. A film needs them to follow one script, keep a character consistent across shots, and let one shot change without regenerating the rest.',
+    contributions: [
+      { text: 'A single storyboard.json contract, validated against a JSON Schema and semantic checks before every stage.' },
+      { text: 'Four model stages on free tiers: Gemini TTS narration, FLUX.2 keyframes on Cloudflare, Wan 2.2 image-to-video and ACE-Step music on Kaggle T4 GPUs.' },
+      { text: 'A per-shot content cache with retries, and every model call logged to runs.jsonl for cost and latency reports.' },
+      { text: 'FFmpeg assembly: crossfades, voice ducking, loudness normalisation, burned-in subtitles, an AI-disclosure end card, 9:16 and 16:9 exports.' },
+      { text: 'Two audience tests, 18 logged experiments and 10 written-up failures that shaped the final cut.' },
+    ],
+    results: [
+      'Shipped in vertical and horizontal formats at −14.2 LUFS, revised after two audience tests.',
+      '$0 spent on free tiers; about $0.83 per film at list price, computed from the run log.',
+      'A re-run with no storyboard change makes zero model calls; changing one shot regenerates only that shot.',
+      'The Afaan Oromo version is held back until a native speaker corrects the machine translation.',
+    ],
+    stack: ['Python', 'Gemini TTS', 'FLUX.2', 'Wan 2.2', 'ACE-Step', 'FFmpeg', 'Kaggle', 'JSON Schema'],
+    links: [],
+    cover: { image: tizitaCover, alt: 'Generated keyframe: an elderly woman’s hands roasting coffee beans in a pan over a clay stove.' },
+  },
+  {
+    id: 'llm-memory',
+    index: '04',
     context: 'Independent project · Generative AI',
     title: 'Context-memory LLM assistant',
     summary:
@@ -385,7 +412,7 @@ export const featured: FeaturedProject[] = [
   },
   {
     id: 'fraud-detection',
-    index: '04',
+    index: '05',
     context: 'Independent project · Applied ML & MLOps',
     title: 'Explainable fraud detection service',
     summary:
